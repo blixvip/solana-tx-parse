@@ -30,7 +30,7 @@ If solana-tx-parse saves you time, **[give it a ⭐](https://github.com/blixvip/
 - **Swaps**: for each owner whose balance of one asset went down while another went up. A heuristic; see [Limitations](#limitations).
 - **Address lookup tables**: `meta.loadedAddresses` merged into the account keys (writable, then read-only) when you pass a `json`-encoded transaction; `jsonParsed` already has them.
 - **Batches**: `parseTransactions(signatures)` with a small concurrency limit; one bad signature does not sink the rest.
-- **CLI**: `solana-tx-parse <signature> [--json]`.
+- **CLI**: `solana-tx-parse <signature...> [--json]`; several signatures are parsed one at a time and a failing one does not stop the rest (exit code 1 if any failed).
 
 ## Install
 

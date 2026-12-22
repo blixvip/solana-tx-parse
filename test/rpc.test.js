@@ -93,3 +93,26 @@ test("the CLI prints help offline and refuses a bad signature", () => {
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /InvalidInputError: not a transaction signature/);
 });
+const cliPath = fileURLToPath(new URL("../bin/cli.js", import.meta.url));
+test("cli with several signatures reports each one in order, keeps going and exits 1", () => {
+  const sig1 = "2".repeat(88), sig2 = "3".repeat(88);
+  const r = spawnSync(process.execPath, [cliPath, sig1, sig2, "--rpc", "http://127.0.0.1:9"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  const lines = r.stderr.trim().split(/\r?\n/);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].startsWith(`${sig1}: `));
+  assert.ok(lines[1].startsWith(`${sig2}: `));
+});
+
+test("cli --json with several signatures prints an array with one entry per signature", () => {
+  const sig1 = "2".repeat(88), sig2 = "3".repeat(88);
+  const r = spawnSync(process.execPath, [cliPath, sig1, sig2, "--json", "--rpc", "http://127.0.0.1:9"], { encoding: "utf8" });
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(out.map((e) => e.signature), [sig1, sig2]);
+  assert.ok(out.every((e) => e.error.name));
+});
+
+test("cli help documents several signatures", () => {
+  const help = spawnSync(process.execPath, [cliPath, "--help"], { encoding: "utf8" });
+  assert.match(help.stdout, /<sig1> <sig2>/);
+});
